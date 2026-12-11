@@ -34,7 +34,7 @@ public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
 
     configuration.setAllowedOrigins(
-            Arrays.asList("http://localhost:3000", "http://localhost:5173")
+            Arrays.asList("villora-venuprakash.vercel.app")
     );
 
     configuration.setAllowedMethods(
