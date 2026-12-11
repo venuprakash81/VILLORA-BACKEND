@@ -1,3 +1,4 @@
+
 package com.example.villora.config;
 
 import org.springframework.context.annotation.Bean;
@@ -13,46 +14,60 @@ import java.util.Arrays;
 @Configuration
 public class SecurityConfig {
 
-@Bean
-public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
 
-    http
-        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-        .csrf(csrf -> csrf.disable())
-        .authorizeHttpRequests(auth -> auth
-            .anyRequest().permitAll()
-        )
-        .formLogin(form -> form.disable())
-        .httpBasic(basic -> basic.disable());
+        http
+            .cors(cors ->
+                cors.configurationSource(corsConfigurationSource())
+            )
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                .anyRequest().permitAll()
+            )
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable());
 
-    return http.build();
-}
+        return http.build();
+    }
 
-@Bean
-public CorsConfigurationSource corsConfigurationSource() {
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
 
-    CorsConfiguration configuration = new CorsConfiguration();
+        CorsConfiguration configuration = new CorsConfiguration();
 
-    configuration.setAllowedOrigins(
-            Arrays.asList("https://villora-venuprakash.vercel.app")
-    );
+        configuration.setAllowedOrigins(
+            Arrays.asList(
+                "https://villora-venuprakash.vercel.app"
+            )
+        );
 
-    configuration.setAllowedMethods(
-            Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
-    );
+        configuration.setAllowedMethods(
+            Arrays.asList(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS"
+            )
+        );
 
-    configuration.setAllowedHeaders(
+        configuration.setAllowedHeaders(
             Arrays.asList("*")
-    );
+        );
 
-    configuration.setAllowCredentials(false);
-    configuration.setMaxAge(3600L);
+        configuration.setAllowCredentials(false);
+        configuration.setMaxAge(3600L);
 
-    UrlBasedCorsConfigurationSource source =
+        UrlBasedCorsConfigurationSource source =
             new UrlBasedCorsConfigurationSource();
 
-    source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/**", configuration);
 
-    return source;
-}
+        return source;
+    }
 }
