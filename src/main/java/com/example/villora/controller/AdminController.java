@@ -21,7 +21,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
-@CrossOrigin(origins = "villora-venuprakash.vercel.app")
+@CrossOrigin(origins = "https://villora-venuprakash.vercel.app")
 public class AdminController {
 
     private final AdminService service;
