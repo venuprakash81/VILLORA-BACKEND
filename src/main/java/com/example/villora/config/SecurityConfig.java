@@ -34,7 +34,7 @@ public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
 
     configuration.setAllowedOrigins(
-            Arrays.asList("villora-venuprakash.vercel.app")
+            Arrays.asList("https://villora-venuprakash.vercel.app")
     );
 
     configuration.setAllowedMethods(
