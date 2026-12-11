@@ -18,6 +18,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -33,13 +35,14 @@ public class PaymentController {
     private final PaymentSettingsRepository settings;
     private final OrderService orderService;
 
-    @Value("${app.admin-api-key}")
+    @Value("${app.admin-api-key:}")
     private String adminKey;
 
     public PaymentController(
             PaymentRepository payments,
             PaymentSettingsRepository settings,
             OrderService orderService) {
+
         this.payments = payments;
         this.settings = settings;
         this.orderService = orderService;
@@ -66,8 +69,29 @@ public class PaymentController {
         @NotBlank String transactionId
     ) {}
 
+    // ADMIN AUTHENTICATION
+
     private void requireAdmin(String key) {
-        if (key == null || !key.equals(adminKey)) {
+
+        if (key == null || key.isBlank() ||
+            adminKey == null || adminKey.isBlank()) {
+
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Admin authentication failed"
+            );
+        }
+
+        byte[] suppliedKey =
+            key.trim().getBytes(StandardCharsets.UTF_8);
+
+        byte[] configuredKey =
+            adminKey.trim().getBytes(StandardCharsets.UTF_8);
+
+        if (!MessageDigest.isEqual(
+                suppliedKey,
+                configuredKey)) {
+
             throw new ResponseStatusException(
                 HttpStatus.UNAUTHORIZED,
                 "Invalid admin key"
@@ -75,7 +99,10 @@ public class PaymentController {
         }
     }
 
+    // FIND PAYMENT
+
     private Payment getPayment(Long id) {
+
         return payments.findById(id).orElseThrow(() ->
             new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
@@ -88,13 +115,17 @@ public class PaymentController {
 
     @GetMapping("/payment-settings")
     public PaymentSettings getSettings() {
+
         return settings.findById(1L)
             .orElseGet(() -> settings.save(new PaymentSettings()));
     }
 
     @PutMapping("/admin/payment-settings")
     public PaymentSettings updateSettings(
-            @RequestHeader("X-Admin-Key") String key,
+            @RequestHeader(
+                value = "X-Admin-Key",
+                required = false
+            ) String key,
             @Valid @RequestBody SettingsRequest request) {
 
         requireAdmin(key);
@@ -139,9 +170,11 @@ public class PaymentController {
             request.ownerEmail().trim().toLowerCase(Locale.ROOT);
 
         BigDecimal amount =
-            request.orderAmount().setScale(2, RoundingMode.HALF_UP);
+            request.orderAmount().setScale(
+                2,
+                RoundingMode.HALF_UP
+            );
 
-        // Validate original order amount.
         orderService.validatePaymentForOrder(
             orderCode,
             customerEmail,
@@ -164,6 +197,7 @@ public class PaymentController {
                     .equalsIgnoreCase(
                         request.customerTransactionId().trim()
                     )) {
+
                 return existing;
             }
 
@@ -194,7 +228,10 @@ public class PaymentController {
 
         p.setPaymentStatus("PENDING");
         p.setSplitStatus("PENDING");
-        p.setStatus(PaymentStatus.WAITING_ADMIN_VERIFICATION);
+
+        p.setStatus(
+            PaymentStatus.WAITING_ADMIN_VERIFICATION
+        );
 
         return payments.save(p);
     }
@@ -220,7 +257,10 @@ public class PaymentController {
 
     @GetMapping("/admin/payments")
     public List<Payment> adminPayments(
-            @RequestHeader("X-Admin-Key") String key) {
+            @RequestHeader(
+                value = "X-Admin-Key",
+                required = false
+            ) String key) {
 
         requireAdmin(key);
 
@@ -232,7 +272,10 @@ public class PaymentController {
     @Transactional
     @PostMapping("/admin/payments/{id}/verify")
     public Payment verifyCustomerPayment(
-            @RequestHeader("X-Admin-Key") String key,
+            @RequestHeader(
+                value = "X-Admin-Key",
+                required = false
+            ) String key,
             @PathVariable Long id) {
 
         requireAdmin(key);
@@ -240,7 +283,7 @@ public class PaymentController {
         Payment p = getPayment(id);
 
         if (p.getStatus() !=
-                PaymentStatus.WAITING_ADMIN_VERIFICATION) {
+            PaymentStatus.WAITING_ADMIN_VERIFICATION) {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
@@ -259,7 +302,9 @@ public class PaymentController {
             );
 
         Set<String> expectedOwners =
-            orderService.getOwnerEmailsForOrder(p.getOrderCode());
+            orderService.getOwnerEmailsForOrder(
+                p.getOrderCode()
+            );
 
         boolean everyOwnerPaid =
             !expectedOwners.isEmpty() &&
@@ -298,6 +343,7 @@ public class PaymentController {
         }
 
         if (p.getStatus() != PaymentStatus.ORDER_CONFIRMED) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Order must be confirmed first"
@@ -342,6 +388,7 @@ public class PaymentController {
             p.getStatus() == PaymentStatus.OWNER_MONEY_RECEIVED;
 
         if (!deliveredOrPaid) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Owner must mark the order delivered first"
@@ -379,7 +426,10 @@ public class PaymentController {
     @Transactional
     @PostMapping("/admin/payments/{id}/payout")
     public Payment payout(
-            @RequestHeader("X-Admin-Key") String key,
+            @RequestHeader(
+                value = "X-Admin-Key",
+                required = false
+            ) String key,
             @PathVariable Long id,
             @Valid @RequestBody PayoutRequest request) {
 
@@ -388,6 +438,7 @@ public class PaymentController {
         Payment p = getPayment(id);
 
         if (p.getStatus() != PaymentStatus.OWNER_DELIVERED) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Owner must deliver this order before admin payout"
@@ -460,6 +511,7 @@ public class PaymentController {
         }
 
         if (p.getStatus() != PaymentStatus.OWNER_PAID) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Admin must record the owner payout before you confirm money received"
