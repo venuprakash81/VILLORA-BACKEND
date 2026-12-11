@@ -14,7 +14,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/owners")
 @CrossOrigin(origins = {
-    "villora-venuprakash.vercel.app"
+    "https://villora-venuprakash.vercel.app"
 })
 public class OwnerLoginController {
 
