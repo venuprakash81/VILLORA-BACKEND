@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 @RestController
 @RequestMapping("/api/owners")
 @CrossOrigin(origins = {
-        "villora-venuprakash.vercel.app"
+        "https://villora-venuprakash.vercel.app"
 })
 public class OwnerController {
 
