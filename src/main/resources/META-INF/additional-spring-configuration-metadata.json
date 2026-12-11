@@ -1,0 +1,32 @@
+{"properties": [
+  {
+    "name": "cashfree.base-url",
+    "type": "java.lang.String",
+    "description": "A description for 'cashfree.base-url'"
+  },
+  {
+    "name": "cashfree.client-id",
+    "type": "java.lang.String",
+    "description": "A description for 'cashfree.client-id'"
+  },
+  {
+    "name": "cashfree.client-secret",
+    "type": "java.lang.String",
+    "description": "A description for 'cashfree.client-secret'"
+  },
+  {
+    "name": "cashfree.app-id",
+    "type": "java.lang.String",
+    "description": "A description for 'cashfree.app-id'"
+  },
+  {
+    "name": "cashfree.secret-key",
+    "type": "java.lang.String",
+    "description": "A description for 'cashfree.secret-key'"
+  },
+  {
+    "name": "cashfree.api-version",
+    "type": "java.lang.String",
+    "description": "A description for 'cashfree.api-version'"
+  }
+]}
