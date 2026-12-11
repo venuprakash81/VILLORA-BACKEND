@@ -16,7 +16,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/customers")
 @CrossOrigin(origins = {
-        "villora-venuprakash.vercel.app"
+        "https://villora-venuprakash.vercel.app"
 })
 public class CustomerController {
 
