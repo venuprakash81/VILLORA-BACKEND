@@ -5,9 +5,9 @@ import com.example.villora.dto.CreateOrderRequest;
 import com.example.villora.entity.CustomerOrder;
 import com.example.villora.service.OrderService;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
@@ -15,7 +15,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/orders")
 @CrossOrigin(origins = {
-    "https://villora-venuprakash.vercel.app"
+        "https://villora-venuprakash.vercel.app"
 })
 public class OrderController {
 
@@ -26,108 +26,90 @@ public class OrderController {
     }
 
     // CREATE ORDER
+
     @PostMapping("/create")
     public ResponseEntity<?> createOrder(
             @RequestBody CreateOrderRequest request) {
 
         try {
-            CustomerOrder order =
-                    orderService.createOrder(request);
-
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(order);
-
+            return ResponseEntity.ok(
+                    orderService.createOrder(request)
+            );
         } catch (RuntimeException e) {
-            return ResponseEntity
-                    .badRequest()
+            return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
         }
     }
 
-    // GET ALL ORDERS OF PARTICULAR CUSTOMER
+    // GET CUSTOMER ORDERS
+
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<?> getCustomerOrders(
+    public ResponseEntity<List<CustomerOrder>> getCustomerOrders(
             @PathVariable Long customerId) {
 
-        try {
-            List<CustomerOrder> orders =
-                    orderService.getCustomerOrders(customerId);
-
-            return ResponseEntity.ok(orders);
-
-        } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(
+                orderService.getCustomerOrders(customerId)
+        );
     }
 
-    // GET PARTICULAR ORDER DETAILS
+    // GET ORDER DETAILS
+
     @GetMapping("/{orderId}/customer/{customerId}")
     public ResponseEntity<?> getOrderDetails(
             @PathVariable Long orderId,
             @PathVariable Long customerId) {
 
         try {
-            CustomerOrder order =
-                    orderService.getOrderDetails(
-                        orderId,
-                        customerId
-                    );
-
-            return ResponseEntity.ok(order);
-
+            return ResponseEntity.ok(
+                    orderService.getOrderDetails(orderId, customerId)
+            );
         } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
+            return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
         }
     }
 
     // CANCEL ORDER
+
     @PutMapping("/{orderId}/customer/{customerId}/cancel")
     public ResponseEntity<?> cancelOrder(
             @PathVariable Long orderId,
             @PathVariable Long customerId) {
 
         try {
-            CustomerOrder order =
-                    orderService.cancelOrder(
-                        orderId,
-                        customerId
-                    );
-
-            return ResponseEntity.ok(order);
-
+            return ResponseEntity.ok(
+                    orderService.cancelOrder(orderId, customerId)
+            );
         } catch (RuntimeException e) {
-            return ResponseEntity
-                    .badRequest()
+            return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
         }
     }
 
+    // CUSTOMER CONFIRMS ORDER RECEIVED
 
-// CUSTOMER CONFIRMS ORDER RECEIVED
-@PutMapping("/{orderId}/customer/{customerId}/received")
-public ResponseEntity<?> confirmOrderReceived(
-        @PathVariable Long orderId,
-        @PathVariable Long customerId) {
+    @PutMapping("/{orderId}/customer/{customerId}/received")
+    public ResponseEntity<?> confirmOrderReceived(
+            @PathVariable Long orderId,
+            @PathVariable Long customerId) {
 
-    try {
-        CustomerOrder order =
-                orderService.confirmOrderReceived(
-                        orderId,
-                        customerId
-                );
+        try {
+            CustomerOrder order =
+                    orderService.confirmOrderReceived(
+                            orderId,
+                            customerId
+                    );
 
-        return ResponseEntity.ok(order);
+            return ResponseEntity.ok(order);
 
-    } catch (RuntimeException e) {
-        return ResponseEntity
-                .badRequest()
-                .body(Map.of("message", e.getMessage()));
+        } catch (ResponseStatusException e) {
+            return ResponseEntity
+                    .status(e.getStatusCode())
+                    .body(Map.of("message", e.getReason()));
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage()));
+        }
     }
-}
-
 }
