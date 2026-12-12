@@ -106,4 +106,28 @@ public class OrderController {
                     .body(Map.of("message", e.getMessage()));
         }
     }
+
+
+// CUSTOMER CONFIRMS ORDER RECEIVED
+@PutMapping("/{orderId}/customer/{customerId}/received")
+public ResponseEntity<?> confirmOrderReceived(
+        @PathVariable Long orderId,
+        @PathVariable Long customerId) {
+
+    try {
+        CustomerOrder order =
+                orderService.confirmOrderReceived(
+                        orderId,
+                        customerId
+                );
+
+        return ResponseEntity.ok(order);
+
+    } catch (RuntimeException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", e.getMessage()));
+    }
+}
+
 }
