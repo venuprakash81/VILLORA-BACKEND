@@ -1,3 +1,4 @@
+
 package com.example.villora.repository;
 
 import com.example.villora.entity.CustomerOrder;
@@ -10,7 +11,10 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
 
     List<CustomerOrder> findByCustomer_IdOrderByOrderDateDesc(Long customerId);
 
-    Optional<CustomerOrder> findByIdAndCustomer_Id(Long orderId, Long customerId);
+    Optional<CustomerOrder> findByIdAndCustomer_Id(
+            Long orderId,
+            Long customerId
+    );
 
     Optional<CustomerOrder> findByOrderCode(String orderCode);
 }
